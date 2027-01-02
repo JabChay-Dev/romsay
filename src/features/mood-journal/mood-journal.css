@@ -73,13 +73,49 @@
   font: inherit;
   resize: vertical;
 }
-.mood-card article {
-  border-top: 1px solid #eee2e6;
-  margin-top: 18px;
-  padding-top: 12px;
+.journal-actions, .journal-entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journal-entry {
+  border-top: 1px solid #eddee3;
+  margin-top: 12px;
+}
+.journal-entry summary {
+  cursor: pointer;
+  padding: 16px 0 4px;
+}
+.journal-entry summary span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.journal-entry summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid #963f5d;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.journal-entry[open] summary::after {
+  transform: rotate(225deg);
+}
+.journal-entry form {
+  margin-top: 14px;
+}
+.journal-entry button[type="button"] {
+  background: transparent;
+}
+.journal-entry article {
+  margin-top: 14px;
   overflow-wrap: anywhere;
 }
-.mood-card article p {
+.journal-entry article p {
+  margin: 0 0 8px;
   white-space: pre-wrap;
 }
 .mood-journal .mood-delete-all {

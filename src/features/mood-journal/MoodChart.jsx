@@ -1,24 +1,11 @@
 import { useState } from 'react';
 import Dropdown from '../../components/Dropdown';
-import { getMoods } from './storage';
+
 
 const chartRanges = [[7, 'Weekly'], [30, 'Monthly']];
 const moodNames = ['Very low', 'Low', 'Okay', 'Good', 'Great'];
 const faceColors = ['#b7a4e0', '#f0a482', '#d5bfb6', '#f5cf6b', '#a9c79a'];
 const mouths = ['M11 27q9-9 18 0', 'M12 26q8-5 16 0', 'M12 25h16', 'M12 23q8 7 16 0', 'M11 22q9 12 18 0'];
-
-// One item per day, oldest first, using the latest mood of each day
-function getDays(count) {
-  const moods = getMoods();
-  return Array.from({ length: count }, (_, i) => {
-    const date = new Date();
-    date.setDate(date.getDate() - (count - 1 - i));
-    const found = moods.find(
-      (m) => new Date(m.createdAt).toDateString() === date.toDateString(),
-    );
-    return { date, mood: found ? found.mood : null };
-  });
-}
 
 const weekday = (date) => date.toLocaleDateString('en-GB', { weekday: 'short' });
 const fullDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -42,11 +29,11 @@ function Face({ mood }) {
   );
 }
 
-export default function MoodChart() {
+export default function MoodChart({ days }) {
   const [range, setRange] = useState(7);
   const [selected, setSelected] = useState(6);
-  const bars = getDays(range);
-  const week = getDays(7);
+  const bars = days.slice(-range);
+  const week = days.slice(-7);
   const day = week[selected];
 
   return (

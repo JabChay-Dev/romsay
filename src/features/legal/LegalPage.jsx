@@ -42,6 +42,7 @@ const privacy = [
   ['sign-in', 'Sign-in and storage',
     'You can save optional details such as your first and last names, photo, gender, birthday, pronouns and bio in your Romsay profile. We store these in Supabase. You can clear individual fields and save your changes in My profile.',
     'Google sign-in and Supabase authentication provide an account identifier, email address and available profile details such as your name and photo. We use them to authenticate you, display your account and associate your saved conversation with you.',
+    'We store mood ratings, journal text and timestamps in Supabase under your account. You can delete individual journal entries or clear all moods and journal entries on the Mood page. Older browser records stay on your device until you import them or clear browser storage.',
     'Session information is stored in your browser so you can stay signed in. Sign out before leaving a shared device. Clearing browser storage may sign you out but does not delete saved messages.'],
   ['messages', 'How Sora handles messages',
     'If you enable profile personalization in My profile, Sora can send your first name, pronouns and bio to Google Gemini during chat. Turning it off stops future profile sharing. Details in existing messages may remain in chat history.',
