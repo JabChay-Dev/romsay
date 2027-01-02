@@ -13,7 +13,7 @@ export default function usePageNavigation() {
       if (!link || link.target || link.hasAttribute('download')) return;
       if (link.getAttribute('href').startsWith('#')) return;
       const next = new URL(link.href);
-      if (next.origin !== window.location.origin || !pages.has(next.pathname)) return;
+      if (next.origin !== window.location.origin || !(pages.has(next.pathname) || /^\/support\/[^/]+(?:\/booking)?\/?$/.test(next.pathname))) return;
 
       event.preventDefault();
       if (next.href !== window.location.href) {
