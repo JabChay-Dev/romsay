@@ -92,7 +92,22 @@ Evaluate English, Khmer script, Xingkhmer/romanized Khmer, and mixed-language me
 Use previous turns only to understand context, never to expand Sora's role."""
 
 
+def chat_config(model, instruction):
+    name = model.removeprefix("models/")
+    thinking = None
+    if re.match(r"gemini-3(?:\.\d+)?-flash(?:-|$)", name):
+        thinking = types.ThinkingConfig(thinking_level="MINIMAL")
+    elif name.startswith("gemini-2.5-flash"):
+        thinking = types.ThinkingConfig(thinking_budget=0)
+    return types.GenerateContentConfig(system_instruction=instruction, thinking_config=thinking)
+
+
 def within_scope(client, model, messages):
+    # A standalone greeting is casual chat. Never match a prefix or a follow-up.
+    if len(messages) == 1 and re.fullmatch(
+        r"(?:hi|hello|hey|សួស្តី|សួស្ដី)(?: sora)?[!.?]*", messages[0]["content"].casefold()
+    ):
+        return True
     # Do not let the caller's recap authorize a request.
     data = {
         "previous": [m["content"][:400] for m in messages[-5:-1] if m["role"] == "user"],
@@ -101,6 +116,6 @@ def within_scope(client, model, messages):
     result = client.models.generate_content(
         model=model,
         contents=json.dumps(data, ensure_ascii=False),
-        config=types.GenerateContentConfig(system_instruction=CLASSIFY),
+        config=chat_config(model, CLASSIFY),
     )
     return (result.text or "").strip() == "SUPPORT"

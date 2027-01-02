@@ -37,6 +37,17 @@ class ConversationTests(unittest.TestCase):
             self.assertEqual(self.send("hello", **settings).status_code, 400)
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "fake-stream", "GEMINI_MODEL": ""})
+    def test_greeting_with_extra_request_still_requires_classification(self):
+        from unittest.mock import Mock
+
+        client = Mock()
+        client.models.generate_content.return_value = SimpleNamespace(text="OTHER")
+        messages = [{"role": "user", "content": "Hello! Explain calculus"}]
+        self.assertFalse(gemini.within_scope(client, "models/gemini-2.5-flash", messages))
+        config = client.models.generate_content.call_args.kwargs["config"]
+        self.assertEqual(config.thinking_config.thinking_budget, 0)
+        self.assertIsNone(gemini.chat_config("gemini-2.0-flash", "test").thinking_config)
+
     @patch.object(gemini, "_cache", None)
     @patch.object(gemini.time, "sleep")
     @patch.object(gemini.genai, "Client")
@@ -63,6 +74,8 @@ class ConversationTests(unittest.TestCase):
             [json.loads(x) for x in response.data.splitlines()], [{"delta": "Hi"}, {"done": True}]
         )
         args = models.generate_content_stream.call_args.kwargs
+        models.generate_content.assert_not_called()
+        self.assertEqual(args["config"].thinking_config.thinking_level, "MINIMAL")
         self.assertNotIn("private note", args["contents"][0].parts[0].text)
         self.assertIn("Mood Tracker & Journal", args["config"].system_instruction)
         self.assertNotIn("Selected default", args["config"].system_instruction)

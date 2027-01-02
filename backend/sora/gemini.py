@@ -11,7 +11,7 @@ from google.genai import types
 
 from .conversation import reply_language
 from .prompts import instruction
-from .scope import redirect, within_scope
+from .scope import chat_config, redirect, within_scope
 from .website import SITE_GUIDE
 
 
@@ -113,9 +113,7 @@ def stream_reply(messages, context="", streaming=True):
                 args = dict(
                     model=model,
                     contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=SITE_GUIDE + instruction(language)
-                    ),
+                    config=chat_config(model, SITE_GUIDE + instruction(language)),
                 )
                 chunks = (
                     client.models.generate_content_stream(**args)
@@ -129,6 +127,8 @@ def stream_reply(messages, context="", streaming=True):
                         continue
 
                     if text:
+                        if not sent:
+                            log.info("sora first_text_ms=%d", 1000 * (time.monotonic() - started))
                         sent = True
                         yield text[: 4000 - length]
                         length += len(text)
