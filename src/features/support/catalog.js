@@ -141,10 +141,23 @@ export const providers = [
       'សេវាព្យាបាលផ្លូវចិត្ត និងការប្រឹក្សាសម្រាប់អ្នកជំងឺក្រៅ នៅទួលទំពូងទី២ ភ្នំពេញ។',
     ],
   },
-  sombokProfessional('Chendamony Sokun', 'chenda', [
-    'Counselling for adults, children and couples using a trauma-informed approach.',
-    'ការប្រឹក្សាសម្រាប់មនុស្សពេញវ័យ កុមារ និងគូស្វាមីភរិយា ដោយគិតគូរពីរបួសផ្លូវចិត្ត។',
-  ]),
+  {
+    ...sombokProfessional('Chendamony Sokun', 'chenda', [
+      'Counselling for adults, children and couples using a trauma-informed approach.',
+      'ការប្រឹក្សាសម្រាប់មនុស្សពេញវ័យ កុមារ និងគូស្វាមីភរិយា ដោយគិតគូរពីរបួសផ្លូវចិត្ត។',
+    ]),
+    profile: {
+      bio: 'Chendamony Sokun is a Senior Psychologist who describes her approach as collaborative, integrative, emotionally focused and trauma-informed. She works alongside clients to identify concerns and create a safe, non-judgmental space.',
+      qualifications: [
+        'Master of Arts in Clinical Mental Health Counseling, Liberty University, United States',
+        'Bachelor of Science in Developmental Psychology (Honors), Liberty University, United States',
+        'Certified Prepare & Enrich Program Facilitator',
+        'Member of the International Honor Society in Psychology',
+        'Licensed Resident in Counseling, Virginia, United States',
+      ],
+      interests: ['Trauma and abuse', 'Relationships', 'Premarital and marital counselling', 'Parenting', 'Life changes', 'Self-esteem', 'Stress and anxiety', 'Grief'],
+    },
+  },
   sombokProfessional('Channan Nou', 'channan', [
     'Psychologist offering counselling to children, teenagers and adults in Khmer and English.',
     'អ្នកចិត្តវិទ្យាផ្តល់ការប្រឹក្សាដល់កុមារ យុវវ័យ និងមនុស្សពេញវ័យ ជាភាសាខ្មែរ និងអង់គ្លេស។',
@@ -200,4 +213,11 @@ export function providerImage(provider) {
     return slug + '.webp';
   }
   return null;
+}
+
+export function providerSlug(provider) {
+  return provider.slug || provider.name
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }

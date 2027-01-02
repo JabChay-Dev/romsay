@@ -298,3 +298,21 @@
   object-fit: cover;
   object-position: center top;
 }
+
+/* Updated directory: one service selector, with profile and booking links. */
+.support-search-row { grid-template-columns: minmax(0, 1.7fr) minmax(190px, .8fr); }
+.provider-main-link { display:block; color:inherit; text-decoration:none; }
+.provider-main-link:hover h3 { color:#963f5d; }
+.provider-heading { min-width:0; }
+.provider .provider-languages { display:flex; align-items:center; gap:5px; margin:4px 0 0; font-size:12px; color:#80616f; }
+.provider .provider-languages svg { flex:none; color:#963f5d; }
+.provider-open-icon { margin-left:auto; color:#a05a73; flex:none; }
+.provider .contact { display:grid; grid-template-columns:1fr 1fr 44px; gap:8px; }
+.provider .contact a { min-width:0; min-height:44px; padding:0 10px; font-size:14px; }
+.provider .contact .call-button { background:#963f5d; color:white; }
+.provider .contact .book-button { background:#f3e3e9; color:#813a54; }
+.provider .contact .copy-button { width:44px; height:44px; min-height:44px; }
+.provider .contact .call-button:hover { background:#713249; }
+.provider .contact .book-button:hover { background:#ead0da; }
+@media(max-width:1150px){.support-search-row{grid-template-columns:minmax(0,1fr) minmax(180px,.8fr)} }
+@media(max-width:460px){.provider .contact{grid-template-columns:1fr 1fr 40px}.provider .contact a{font-size:13px;padding:0 6px}.provider .contact .call-button svg,.provider .contact .book-button svg{display:none}}
