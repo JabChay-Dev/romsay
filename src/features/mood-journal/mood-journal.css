@@ -1,0 +1,250 @@
+.mood-journal.container {
+  padding: 32px 0 80px;
+  max-width: 760px;
+  line-height: 1.65;
+}
+.mood-journal h1 {
+  font-size: clamp(32px, 4vw, 54px);
+  letter-spacing: -0.035em;
+  margin: 20px 0;
+}
+.mood-journal p {
+  color: #65555e;
+}
+.mood-card {
+  background: white;
+  border: 1px solid #eddee3;
+  border-radius: 19px;
+  padding: 26px;
+  margin-top: 18px;
+}
+.mood-card h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.mood-journal button {
+  background: #faedf1;
+  color: #913c59;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 0 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mood-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mood-journal button[aria-pressed='true'],
+.mood-journal .mood-save {
+  background: #963f5d;
+  color: white;
+}
+.mood-journal .mood-save:hover {
+  background: #713249;
+}
+.mood-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mood-week li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f8e8ec;
+  border-radius: 11px;
+  padding: 10px 2px;
+  text-align: center;
+  font-size: 13px;
+}
+.mood-card textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #ead8df;
+  border-radius: 11px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font: inherit;
+  resize: vertical;
+}
+.mood-card article {
+  border-top: 1px solid #eee2e6;
+  margin-top: 18px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.mood-card article p {
+  white-space: pre-wrap;
+}
+.mood-journal .mood-delete-all {
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .mood-journal.container {
+    width: calc(100% - 32px);
+  }
+  .mood-card {
+    padding: 18px;
+  }
+  .mood-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.chart-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+}
+.chart-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.positive { --tone: #8fb07f; }
+.neutral { --tone: #c7a99e; }
+.negative { --tone: #b8607a; }
+.chart-top .filter-trigger {
+  width: 116px;
+  border-color: #ead8df;
+  padding: 0 12px;
+  background: white;
+}
+.chart-top .filter-trigger:is(:hover, [data-state='open']) {
+  border-color: #cf8ca1;
+}
+.chart {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 0;
+}
+.chart-period {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+.chart--month {
+  margin-top: 10px;
+  gap: 3px;
+  font-size: 15px;
+}
+.chart--month .chart-day:first-child small {
+  align-self: flex-start;
+}
+.chart--month .chart-day:last-child small {
+  align-self: flex-end;
+}
+.chart-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.chart-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 28px;
+  height: 180px;
+  background: #faf1f3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.chart-bar {
+  width: 100%;
+  border-radius: 20px;
+  background: var(--tone);
+}
+.chart-day small {
+  height: 20px;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.mood-history {
+  border-top: 1px solid #eee2e6;
+  padding-top: 18px;
+}
+.faces {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.mood-journal .mood-history button.face-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  background: none;
+  color: #65555e;
+}
+.mood-journal .mood-history button.face-day[aria-pressed='true'] {
+  background: #faf1f3;
+  border-color: #d9c5cc;
+}
+.face-day svg {
+  width: 100%;
+  max-width: 44px;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mood-journal > :is(.eyebrow, h1, p:first-of-type),
+  .mood-card:not(.motion-pending, .motion-enter) {
+    animation: romsay-rise 420ms var(--motion-ease) backwards;
+  }
+  .mood-journal > h1 {
+    animation-delay: 50ms;
+  }
+  .mood-journal > p:first-of-type {
+    animation-delay: 90ms;
+  }
+  .mood-card:not(.motion-pending, .motion-enter) {
+    animation-delay: 130ms;
+  }
+  .mood-card article,
+  .mood-journal [role='status']:not(:empty) {
+    animation: romsay-unfold 220ms var(--motion-ease);
+  }
+  .mood-journal button {
+    transition: background-color 180ms, color 180ms, border-color 180ms,
+      scale 150ms var(--motion-ease);
+  }
+  .mood-journal button:active {
+    scale: .96;
+  }
+  .chart-bar {
+    transform-origin: bottom;
+    transition: transform 420ms var(--motion-ease), height 420ms var(--motion-ease),
+      background-color 200ms;
+  }
+  @starting-style {
+    .chart-bar {
+      transform: scaleY(0);
+    }
+  }
+  .face-day svg {
+    animation: romsay-settle 250ms var(--motion-ease);
+    transition: translate 200ms var(--motion-ease);
+  }
+  .face-day[aria-pressed='true'] svg {
+    translate: 0 -3px;
+  }
+}

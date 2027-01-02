@@ -13,6 +13,7 @@ const features = [
   {
     icon: NotebookPen,
     title: 'Mood Tracker & Journal',
+    href: '/mood',
     label: 'Understand your feelings',
     description:
       'Check in with yourself, put your thoughts into words, and notice how your days feel over time.',

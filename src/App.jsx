@@ -10,6 +10,7 @@ import LoginPage from './auth/LoginPage';
 import AuthCallback from './auth/AuthCallback';
 import SoraPage from './features/sora/pages/SoraPage';
 import SupportDirectory from './features/support/SupportDirectory';
+import MoodJournal from './features/mood-journal/MoodJournal'; // new
 
 export default function App() {
   const path = usePageNavigation();
@@ -29,6 +30,7 @@ const routes = {
   '/profile': ProfilePage,
   '/sora': SoraPage,
   '/support': SupportDirectory,
+  '/mood': MoodJournal, // new
   '/terms': LegalPage,
   '/privacy': LegalPage,
 };
