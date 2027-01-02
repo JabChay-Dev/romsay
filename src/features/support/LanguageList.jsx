@@ -1,7 +1,6 @@
 import { labels } from './catalog';
 
-// Flags are language indicators only; they do not represent a professional's nationality.
-// Native emoji avoid relying on external flag CSS or image assets.
+// Plain Unicode flag emoji: no flag components, images, or external CSS.
 const languageFlags = {
   kh: '🇰🇭',
   en: '🇬🇧',
@@ -14,13 +13,12 @@ export default function LanguageList({ languages = [], empty = 'Contact to confi
 
   return (
     <span className="language-list">
-      {languages.map((code) => {
+      {languages.map((code, index) => {
         const flag = languageFlags[code];
         const name = labels[code]?.[0] || code;
         return (
           <span className="language-item" key={code}>
-            {flag ? <span className="language-flag-emoji" role="img" aria-label={`${name} language flag`}>{flag}</span> : null}
-            <span>{name}</span>
+            {flag && <>{flag}{' '}</>}{name}{index < languages.length - 1 ? '' : ''}
           </span>
         );
       })}
