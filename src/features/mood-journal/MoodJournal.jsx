@@ -46,27 +46,24 @@ function JournalMessage({ entry, run, store }) {
 export default function MoodJournal() {
   const { user, loading, authError } = useAuth();
   if (loading) return <p role="status">Loading...</p>;
-  if (!user) return (
-    <section className="mood-journal container">
-      <h1>Mood tracker &amp; journal</h1>
-      {authError || <a className="button" href="/login?next=/mood">Sign in to access your journal</a>}
-    </section>
-  );
-  return <AccountJournal key={user.id} user={user} />;
+  return <Journal key={user?.id ?? 'guest'} user={user} authError={authError} />;
 }
 
-function AccountJournal({ user }) {
-  const [store] = useState(() => journalStore(supabase, user.id));
+function Journal({ user, authError }) {
+  const [store] = useState(() => user && journalStore(supabase, user.id));
+  const [prompt, setPrompt] = useState(null);
+  const signIn = authError || <a href="/login?next=/mood">Sign in</a>;
   const [history, setHistory] = useState({ moods: [], chats: [] });
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(Boolean(store));
   const [status, setStatus] = useState('');
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
-  const [legacy, setLegacy] = useState(hasBrowserHistory);
+  const [legacy, setLegacy] = useState(() => store && hasBrowserHistory());
   const days = getDays(history.moods, 30);
 
   useEffect(() => {
     document.title = 'Mood Tracker & Journal | Romsay';
+    if (!store) return;
     let active = true;
     store.load().then(data => {
       if (active) setHistory(data);
@@ -102,6 +99,7 @@ function AccountJournal({ user }) {
 
   async function submit(e) {
     e.preventDefault();
+    if (!store) return setPrompt('journal');
     const form = e.currentTarget;
     const text = form.elements.content.value;
     if (text.trim() && await run(() => store.saveEntry(text))) {
@@ -142,11 +140,13 @@ function AccountJournal({ user }) {
         <h2>How are you feeling today?</h2>
         <div className="mood-options">
           {moodNames.map((name, i) => (
-            <button key={name} aria-pressed={days[29].mood === i + 1} onClick={() => run(() => store.saveMood(i + 1))}>
+            <button key={name} aria-pressed={days[29].mood === i + 1}
+              onClick={() => store ? run(() => store.saveMood(i + 1)) : setPrompt('mood')}>
               {name}
             </button>
           ))}
         </div>
+        {prompt === 'mood' && <p role="status">{signIn}{!authError && ' to record your mood.'}</p>}
       </div>
 
       <MoodChart days={days} />
@@ -155,18 +155,22 @@ function AccountJournal({ user }) {
         <h2>Journal</h2>
         <form onSubmit={submit}>
           <textarea name="content" rows="3" aria-label="Journal entry"
+            readOnly={!store} onFocus={() => !store && setPrompt('journal')}
             placeholder="What's on your mind?" required onInput={() => setStatus('')} />
           <div className="journal-actions">
             <button className="mood-save" type="submit">Save</button>
-            <small role="status">{status || 'Saved to your account'}</small>
+            <small role="status">
+              {store ? status || 'Saved to your account' : prompt === 'journal' &&
+                <>{signIn}{!authError && ' to write a journal entry.'}</>}
+            </small>
           </div>
         </form>
         {history.chats.map(chat => (
           <details className="journal-entry" key={chat.id}>
             <summary>
               <span>{chat.messages[0].content}</span>
-              <small>{new Date(chat.messages[0].createdAt).toLocaleDateString('en-GB', {
-                day: 'numeric', month: 'short', year: 'numeric',
+              <small>{new Date(chat.messages[0].createdAt).toLocaleString('en-GB', {
+                day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
               })}</small>
             </summary>
             {chat.messages.map(entry => (
@@ -177,9 +181,9 @@ function AccountJournal({ user }) {
         ))}
       </div>
 
-      <button className="mood-delete-all" onClick={removeAll}>
+      {store && <button className="mood-delete-all" onClick={removeAll}>
         Delete all my moods and journal entries
-      </button>
+      </button>}
       </fieldset>
     </section>
   );
