@@ -1,3 +1,4 @@
+import { loadReflections, insertReflections, deleteReflections } from './reflectionStore';
 import { useEffect, useState } from 'react';
 import {
   Bookmark,
@@ -18,12 +19,42 @@ import {
   createReflectionEntry,
   formatSavedTimestamp,
   pickNextPromptIndex,
+  readSavedReflections,
+  writeSavedReflections,
   readSavedDraft,
   writeSavedDraft,
 } from './gentlePauseData';
 
-export default function ReflectTab({ currentMood, savedEntries, onSaveEntries }) {
-  const [initial] = useState(() => readSavedDraft());
+export default function ReflectTab({ currentMood, owner, onCount }) {
+  const [initial] = useState(() => readSavedDraft(owner ?? ''));
+  const [deviceEntries] = useState(readSavedReflections);
+  const [savedEntries, setSavedEntries] = useState(owner ? [] : deviceEntries);
+  const [status, setStatus] = useState(owner ? 'loading' : 'ready');
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  const [imported, setImported] = useState(false);
+  const [confirmImport, setConfirmImport] = useState(false);
+  const pending = owner && !imported
+    ? deviceEntries.filter(entry => !savedEntries.some(saved => saved.id === entry.id))
+    : [];
+
+  useEffect(() => {
+    onCount(owner, savedEntries.length);
+  }, [savedEntries, owner, onCount]);
+
+  useEffect(() => {
+    if (!owner || status !== 'loading') return;
+    let active = true;
+    loadReflections(owner).then(entries => {
+      if (!active) return;
+      setSavedEntries(entries);
+      setStatus('ready');
+    }).catch(() => {
+      if (active) setStatus('error');
+    });
+    return () => { active = false; };
+  }, [owner, status]);
+
   const [view, setView] = useState('write');
   const [promptIndex, setPromptIndex] = useState(initial.promptIndex);
   const [note, setNote] = useState(initial.note);
@@ -49,7 +80,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
   function handleShuffle() {
     setPromptIndex((current) => {
       const next = pickNextPromptIndex(current, REFLECTION_PROMPTS.length);
-      if (saveDraftEnabled) writeSavedDraft(true, note, next);
+      if (saveDraftEnabled) writeSavedDraft(true, note, next, owner ?? '');
       return next;
     });
   }
@@ -58,14 +89,14 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
     const nextNote = event.target.value.slice(0, REFLECT_MAX_LENGTH);
     setNote(nextNote);
     if (saveDraftEnabled) {
-      writeSavedDraft(true, nextNote, promptIndex);
+      writeSavedDraft(true, nextNote, promptIndex, owner ?? '');
     }
   }
 
   function handleToggleDraftSave() {
     const nextEnabled = !saveDraftEnabled;
     setSaveDraftEnabled(nextEnabled);
-    writeSavedDraft(nextEnabled, note, promptIndex);
+    writeSavedDraft(nextEnabled, note, promptIndex, owner ?? '');
     setFeedback(
       nextEnabled
         ? 'Draft auto-save is on (stored only in this browser).'
@@ -73,7 +104,32 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
     );
   }
 
-  function handleSaveReflection() {
+  async function persist(next, operation) {
+    if (busy || status !== 'ready') return false;
+    setBusy(true);
+    setFailure('');
+    setFeedback('');
+    try {
+      if (owner) await operation();
+      setSavedEntries(owner ? next : writeSavedReflections(next));
+      return true;
+    } catch {
+      setFailure(owner ? 'Could not sync. Check your connection and try again.' : 'Could not save changes in this browser.');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleImport() {
+    const next = [...pending, ...savedEntries].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
+    if (!await persist(next, () => insertReflections(owner, pending))) return;
+    setImported(true);
+    setConfirmImport(false);
+    setFeedback('Copied to your account. The originals remain in this browser.');
+  }
+
+  async function handleSaveReflection() {
     const trimmed = note.trim();
     if (!trimmed) return;
     const entry = createReflectionEntry({
@@ -82,29 +138,29 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
       mood: currentMood,
     });
     const nextEntries = [entry, ...savedEntries];
-    onSaveEntries(nextEntries);
+    if (!await persist(nextEntries, () => insertReflections(owner, [entry]))) return;
     setNote('');
     if (saveDraftEnabled) {
-      writeSavedDraft(true, '', promptIndex);
+      writeSavedDraft(true, '', promptIndex, owner ?? '');
     }
-    setFeedback('Saved privately on this device.');
+    setFeedback(owner ? 'Saved to your account.' : 'Saved in this browser.');
   }
 
   function handleClearDraft() {
     setNote('');
     if (saveDraftEnabled) {
-      writeSavedDraft(true, '', promptIndex);
+      writeSavedDraft(true, '', promptIndex, owner ?? '');
     }
   }
 
-  function handleDeleteEntry(id) {
+  async function handleDeleteEntry(id) {
     const nextEntries = savedEntries.filter((entry) => entry.id !== id);
-    onSaveEntries(nextEntries);
+    if (!await persist(nextEntries, () => deleteReflections(owner, id))) return;
     setConfirmDeleteId(null);
   }
 
-  function handleClearAll() {
-    onSaveEntries([]);
+  async function handleClearAll() {
+    if (!await persist([], () => deleteReflections(owner))) return;
     setConfirmClearAll(false);
     setSearchQuery('');
   }
@@ -113,7 +169,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
     setPromptIndex(entry.promptIndex);
     setNote(entry.note);
     if (saveDraftEnabled) {
-      writeSavedDraft(true, entry.note, entry.promptIndex);
+      writeSavedDraft(true, entry.note, entry.promptIndex, owner ?? '');
     }
     setView('write');
     setFeedback('Loaded into editor.');
@@ -153,7 +209,15 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
     : savedEntries;
 
   return (
-    <div className="gp-pane gp-reflect">
+    <fieldset className="gp-pane gp-reflect" disabled={busy} aria-busy={busy}>
+      {busy && <p role="status">Saving changes…</p>}
+      {failure && <p role="alert">{failure}</p>}
+      {status === 'loading' && <p role="status">Loading reflections…</p>}
+      {status === 'error' && (
+        <p role="alert">Could not load your reflections.{' '}
+          <button type="button" className="gp-tool-btn" onClick={() => setStatus('loading')}>Retry</button>
+        </p>
+      )}
       <div className="gp-reflect-switch" role="group" aria-label="Reflection view">
         <button
           type="button"
@@ -168,6 +232,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
           type="button"
           className={`gp-subtab ${view === 'saved' ? 'is-active' : ''}`}
           aria-pressed={view === 'saved'}
+          disabled={status !== 'ready'}
           onClick={() => setView('saved')}
         >
           <History size={14} aria-hidden="true" />
@@ -215,7 +280,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
                 type="button"
                 className="gp-btn gp-btn--primary gp-btn--compact"
                 onClick={handleSaveReflection}
-                disabled={!note.trim()}
+                disabled={!note.trim() || status !== 'ready'}
               >
                 <Bookmark size={15} aria-hidden="true" />
                 Save reflection
@@ -240,12 +305,27 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
             </div>
             <p className="gp-privacy-note" role="status">
               {feedback ||
-                'Saved reflections stay privately in this browser — never uploaded anywhere.'}
+                (owner ? 'Reflections save to your account. Drafts stay in this browser.' : 'Saved in this browser only. Sign in to save reflections across devices.')}
             </p>
           </div>
         </>
       ) : (
         <div className="gp-saved-wrap">
+          {pending.length > 0 && (
+            <div className="gp-privacy-note">
+              {confirmImport ? (
+                <>
+                  Copy {pending.length} browser reflections to this account? Only import your own notes. Browser copies will remain.{' '}
+                  <button type="button" className="gp-tool-btn" onClick={handleImport}>Copy to account</button>
+                  <button type="button" className="gp-tool-btn" onClick={() => setConfirmImport(false)}>Cancel</button>
+                </>
+              ) : (
+                <button type="button" className="gp-tool-btn" onClick={() => setConfirmImport(true)}>
+                  Import from this browser ({pending.length})
+                </button>
+              )}
+            </div>
+          )}
           {savedEntries.length > 0 && (
             <div className="gp-saved-toolbar">
               {savedEntries.length >= 3 ? (
@@ -260,7 +340,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
                   />
                 </label>
               ) : (
-                <span className="gp-saved-hint">Stored only on this device</span>
+                <span className="gp-saved-hint">{owner ? 'Saved to your account' : 'Stored only on this device'}</span>
               )}
               <div className="gp-saved-tools">
                 <button type="button" className="gp-tool-btn" onClick={handleExport}>
@@ -300,7 +380,7 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
 
           {savedEntries.length === 0 ? (
             <div className="gp-empty">
-              <p>No saved reflections yet.</p>
+              <p>No saved reflections {owner ? 'in this account' : 'in this browser'} yet.</p>
               <small>Write a thought and tap “Save reflection” to keep it here to revisit anytime.</small>
               <button
                 type="button"
@@ -395,6 +475,6 @@ export default function ReflectTab({ currentMood, savedEntries, onSaveEntries })
           )}
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }

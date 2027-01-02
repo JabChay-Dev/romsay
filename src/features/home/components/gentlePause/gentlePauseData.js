@@ -277,7 +277,7 @@ export function formatSavedTimestamp(isoString, nowMs = Date.now()) {
  * @param {Array<{ promptText: string, note: string, mood?: string | null, savedAt: string }>} entries
  */
 export function buildReflectionsExportText(entries) {
-  const header = 'Romsay — Saved Gentle Pause Reflections\nStored privately on your device.\n';
+  const header = 'Romsay — Saved Gentle Pause Reflections\n';
   if (!entries.length) return `${header}\nNo saved reflections yet.\n`;
 
   const blocks = entries.map((entry) => {
@@ -290,12 +290,12 @@ export function buildReflectionsExportText(entries) {
   return `${header}\n${blocks.join('\n\n---\n\n')}\n`;
 }
 
-export function readSavedDraft() {
+export function readSavedDraft(owner = '') {
   try {
-    const enabled = window.localStorage.getItem(REFLECT_SAVE_PREF_KEY) === 'true';
+    const enabled = window.localStorage.getItem(REFLECT_SAVE_PREF_KEY + owner) === 'true';
     if (!enabled) return { saveEnabled: false, note: '', promptIndex: 0 };
-    const note = (window.localStorage.getItem(REFLECT_STORAGE_KEY) || '').slice(0, REFLECT_MAX_LENGTH);
-    const rawIndex = Number(window.localStorage.getItem(REFLECT_DRAFT_PROMPT_KEY));
+    const note = (window.localStorage.getItem(REFLECT_STORAGE_KEY + owner) || '').slice(0, REFLECT_MAX_LENGTH);
+    const rawIndex = Number(window.localStorage.getItem(REFLECT_DRAFT_PROMPT_KEY + owner));
     const promptIndex =
       Number.isInteger(rawIndex) && rawIndex >= 0 && rawIndex < REFLECTION_PROMPTS.length
         ? rawIndex
@@ -306,16 +306,16 @@ export function readSavedDraft() {
   }
 }
 
-export function writeSavedDraft(saveEnabled, note, promptIndex = 0) {
+export function writeSavedDraft(saveEnabled, note, promptIndex = 0, owner = '') {
   try {
     if (saveEnabled) {
-      window.localStorage.setItem(REFLECT_SAVE_PREF_KEY, 'true');
-      window.localStorage.setItem(REFLECT_STORAGE_KEY, note.slice(0, REFLECT_MAX_LENGTH));
-      window.localStorage.setItem(REFLECT_DRAFT_PROMPT_KEY, String(promptIndex));
+      window.localStorage.setItem(REFLECT_SAVE_PREF_KEY + owner, 'true');
+      window.localStorage.setItem(REFLECT_STORAGE_KEY + owner, note.slice(0, REFLECT_MAX_LENGTH));
+      window.localStorage.setItem(REFLECT_DRAFT_PROMPT_KEY + owner, String(promptIndex));
     } else {
-      window.localStorage.removeItem(REFLECT_SAVE_PREF_KEY);
-      window.localStorage.removeItem(REFLECT_STORAGE_KEY);
-      window.localStorage.removeItem(REFLECT_DRAFT_PROMPT_KEY);
+      window.localStorage.removeItem(REFLECT_SAVE_PREF_KEY + owner);
+      window.localStorage.removeItem(REFLECT_STORAGE_KEY + owner);
+      window.localStorage.removeItem(REFLECT_DRAFT_PROMPT_KEY + owner);
     }
   } catch {
     // Ignore storage quota or privacy-mode errors cleanly.
@@ -342,7 +342,7 @@ export function writeSavedReflections(entries) {
     }
     return normalized;
   } catch {
-    return entries;
+    throw new Error("Browser storage unavailable");
   }
 }
 
@@ -363,11 +363,11 @@ export function recordDailyPause(nowMs = Date.now()) {
 }
 
 export const GROUNDING_STEPS = [
-  { id: 'see', count: 5, label: 'See', prompt: 'Spot 5 quiet colors, shapes, or objects around you.' },
-  { id: 'feel', count: 4, label: 'Feel', prompt: 'Notice 4 things touching your skin — chair, clothes, floor, air.' },
-  { id: 'hear', count: 3, label: 'Hear', prompt: 'Listen for 3 gentle sounds near or far.' },
-  { id: 'smell', count: 2, label: 'Smell', prompt: 'Notice 2 subtle scents in the room or outside.' },
-  { id: 'taste', count: 1, label: 'Taste', prompt: 'Take 1 slow sip of water or notice a lingering taste.' },
+  { id: 'see', count: 5, label: 'See', prompt: 'Spot colors, shapes, or objects around you.' },
+  { id: 'feel', count: 4, label: 'Feel', prompt: 'Notice things touching your skin — chair, clothes, floor, air.' },
+  { id: 'hear', count: 3, label: 'Hear', prompt: 'Listen for gentle sounds near or far.' },
+  { id: 'smell', count: 2, label: 'Smell', prompt: 'Notice subtle scents in the room or outside.' },
+  { id: 'taste', count: 1, label: 'Taste', prompt: 'Take a slow sip of water or notice a lingering taste.' },
 ];
 
 export const CHECK_IN_OPTIONS = [

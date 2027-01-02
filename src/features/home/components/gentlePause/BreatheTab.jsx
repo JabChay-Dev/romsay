@@ -3,7 +3,7 @@ import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { BREATH_PATTERNS, getBreathState } from './gentlePauseData';
 import { playGentleChime } from './gentlePauseChime';
 
-export default function BreatheTab({ soundEnabled, onToggleSound, onActiveChange }) {
+export default function BreatheTab({ visible, soundEnabled, onToggleSound, onActiveChange }) {
   const [patternId, setPatternId] = useState(BREATH_PATTERNS[0].id);
   const [running, setRunning] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -53,18 +53,23 @@ export default function BreatheTab({ soundEnabled, onToggleSound, onActiveChange
     setPatternId(nextId);
   }
 
-  function handleToggle() {
-    if (running) {
-      if (startedAtRef.current != null) {
-        accumulatedRef.current += Date.now() - startedAtRef.current;
-        startedAtRef.current = null;
-      }
-      setElapsedMs(accumulatedRef.current);
-      setRunning(false);
-    } else {
-      startedAtRef.current = Date.now();
-      setRunning(true);
+  function pause() {
+    if (startedAtRef.current != null) {
+      accumulatedRef.current += Date.now() - startedAtRef.current;
+      startedAtRef.current = null;
     }
+    setElapsedMs(accumulatedRef.current);
+    setRunning(false);
+  }
+
+  useEffect(() => {
+    if (!visible && running) pause();
+  }, [visible, running]);
+
+  function handleToggle() {
+    if (running) return pause();
+    startedAtRef.current = Date.now();
+    setRunning(true);
   }
 
   function handleReset() {
@@ -78,8 +83,8 @@ export default function BreatheTab({ soundEnabled, onToggleSound, onActiveChange
   const hasStarted = elapsedMs > 0 || running;
   const { pattern, phaseIndex, phase, progress, secondsLeft, completedCycles, cycleProgress, orbScale } =
     getBreathState(elapsedMs, patternId);
-  const phaseLabel = hasStarted ? phase.label : 'Ready';
-  const phaseCue = hasStarted ? phase.cue : `${pattern.summary}. Press Start when you feel ready.`;
+  const phaseLabel = running ? phase.label : hasStarted ? 'Paused' : 'Ready';
+  const phaseCue = running ? phase.cue : hasStarted ? `Resume with ${phase.label.toLowerCase()} when you’re ready.` : pattern.summary;
   const cycleProgressPercent = Math.round(cycleProgress * 100);
   const liveAnnouncement = running ? `${phase.label} for ${Math.round(phase.durationMs / 1000)} seconds. ${phase.cue}` : '';
 
@@ -93,6 +98,7 @@ export default function BreatheTab({ soundEnabled, onToggleSound, onActiveChange
               type="button"
               key={item.id}
               className={`gp-pattern-pill ${active ? 'is-active' : ''}`}
+              disabled={running && !active}
               aria-pressed={active}
               onClick={() => handleSelectPattern(item.id)}
             >
@@ -160,9 +166,9 @@ export default function BreatheTab({ soundEnabled, onToggleSound, onActiveChange
       </div>
 
       <div className="gp-progress-summary">
-        <span>{cycleProgressPercent}% of cycle</span>
+        <span>{hasStarted ? `${cycleProgressPercent}% of cycle` : 'One cycle'}</span>
         <span>
-          {completedCycles} {completedCycles === 1 ? 'cycle' : 'cycles'} completed
+          {hasStarted ? `${completedCycles} ${completedCycles === 1 ? 'cycle' : 'cycles'} completed` : `${pattern.phases.reduce((sum, step) => sum + step.durationMs, 0) / 1000} seconds`}
         </span>
       </div>
 

@@ -31,7 +31,7 @@ export default function GroundTab() {
     <div className="gp-pane gp-ground">
       <div className="gp-ground-head">
         <div>
-          <p className="gp-ground-title">5-4-3-2-1 sensory grounding</p>
+          <p className="gp-ground-title">Sensory grounding</p>
           <p className="gp-ground-sub">Tap each row as you gently notice one thing around you.</p>
         </div>
         <span className="gp-ground-score" aria-live="polite">
@@ -54,14 +54,14 @@ export default function GroundTab() {
               key={step.id}
               className={`gp-ground-row ${isComplete ? 'is-complete' : ''}`}
               onClick={() => handleStepTap(step)}
-              aria-label={`${step.count} to ${step.label}. ${done} of ${step.count} noticed. ${step.prompt}`}
+              aria-label={`${step.label}. ${done} of ${step.count} noticed. ${step.prompt}`}
             >
               <span className="gp-ground-badge" aria-hidden="true">
                 {isComplete ? <Check size={14} strokeWidth={2.5} /> : step.count}
               </span>
               <span className="gp-ground-copy">
                 <strong>
-                  {step.count} {step.label}
+                  {step.label}
                 </strong>
                 <small>{step.prompt}</small>
               </span>

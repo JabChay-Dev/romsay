@@ -15,6 +15,9 @@ import {
   formatRemaining,
   getBreathState,
   normalizeReflections,
+  readSavedDraft,
+  writeSavedDraft,
+  writeSavedReflections,
   pickNextPromptIndex,
 } from './gentlePauseData.js';
 
@@ -152,4 +155,23 @@ test('grounding steps follow the 5-4-3-2-1 sensory sequence', () => {
     GROUNDING_STEPS.map((s) => s.count),
     [5, 4, 3, 2, 1],
   );
+});
+
+test('drafts remain separate across guest and account changes', (t) => {
+  const storage = new Map();
+  globalThis.window = { localStorage: {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key),
+  } };
+  t.after(() => { delete globalThis.window; });
+  writeSavedDraft(true, 'guest', 1);
+  writeSavedDraft(true, 'personal', 2, 'alice');
+  assert.equal(readSavedDraft('bob').note, '');
+  assert.equal(readSavedDraft('alice').note, 'personal');
+  writeSavedDraft(false, '', 0, 'alice');
+  assert.equal(readSavedDraft('alice').saveEnabled, false);
+  assert.equal(readSavedDraft().note, 'guest');
+  window.localStorage.setItem = () => { throw new Error('quota'); };
+  assert.throws(() => writeSavedReflections([createReflectionEntry({ note: 'test' })]), /storage unavailable/);
 });

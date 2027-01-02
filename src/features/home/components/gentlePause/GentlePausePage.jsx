@@ -1,5 +1,6 @@
+import { useAuth } from '../../../../auth/AuthContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Flower2, Hand, PenLine, Timer, Wind, X } from 'lucide-react';
+import { ArrowUpRight, Check, Flower2, Hand, PenLine, Timer, Wind } from 'lucide-react';
 import BreatheTab from './BreatheTab';
 import BreakTimerTab from './BreakTimerTab';
 import ReflectTab from './ReflectTab';
@@ -9,9 +10,7 @@ import {
   TIMER_PRESETS,
   computeRemainingMs,
   formatRemaining,
-  readSavedReflections,
   recordDailyPause,
-  writeSavedReflections,
 } from './gentlePauseData';
 import { playGentleChime } from './gentlePauseChime';
 import '../../styles/gentle-pause.css';
@@ -23,73 +22,24 @@ const TABS = [
   { id: 'ground', label: 'Ground', icon: Hand },
 ];
 
-export default function GentlePauseModal({ isOpen, onClose, triggerRef }) {
-  const dialogRef = useRef(null);
-  const closeButtonRef = useRef(null);
-  const pointerDownOnBackdropRef = useRef(false);
-  const [hasOpened, setHasOpened] = useState(false);
+export default function GentlePausePage() {
+  const counted = useRef(false);
   const [dailyPauseCount, setDailyPauseCount] = useState(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
+    if (counted.current) return;
+    counted.current = true;
+    setDailyPauseCount(recordDailyPause());
+  }, []);
 
-    if (isOpen) {
-      setHasOpened(true);
-      setDailyPauseCount((prev) => prev ?? recordDailyPause());
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen]);
-
-  function handleClose() {
-    const dialog = dialogRef.current;
-    if (dialog?.open) dialog.close();
-    onClose();
-    requestAnimationFrame(() => triggerRef?.current?.focus({ preventScroll: true }));
-  }
-
-  return (
-    <dialog
-      ref={dialogRef}
-      className="gentle-pause-dialog"
-      aria-labelledby="gentle-pause-title"
-      aria-describedby="gentle-pause-subtitle"
-      onCancel={(event) => {
-        event.preventDefault();
-        handleClose();
-      }}
-      onPointerDown={(event) => {
-        pointerDownOnBackdropRef.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        if (pointerDownOnBackdropRef.current && event.target === event.currentTarget) {
-          handleClose();
-        }
-        pointerDownOnBackdropRef.current = false;
-      }}
-    >
-      {hasOpened && (
-        <GentlePauseContent
-          closeButtonRef={closeButtonRef}
-          onClose={handleClose}
-          dailyPauseCount={dailyPauseCount}
-        />
-      )}
-    </dialog>
-  );
-}
-
-function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
   const [activeTab, setActiveTab] = useState('breathe');
   const [checkIn, setCheckIn] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [breatheRunning, setBreatheRunning] = useState(false);
-  const [savedEntries, setSavedEntries] = useState(() => readSavedReflections());
+  const { user, loading } = useAuth();
+  const [history, setHistory] = useState(null);
+  const owner = user?.id ?? null;
+  const savedCount = !loading && history?.owner === owner ? history.count : 0;
 
   // Lift Break Timer state so tab badges and hidden-tab completion banners stay live.
   const [presetId, setPresetId] = useState(TIMER_PRESETS[1].id);
@@ -137,10 +87,7 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
     });
   }, []);
 
-  const handleSaveEntries = useCallback((nextEntries) => {
-    const persisted = writeSavedReflections(nextEntries);
-    setSavedEntries(persisted);
-  }, []);
+  const updateCount = useCallback((owner, count) => setHistory({ owner, count }), []);
 
   function handleSelectPreset(nextPreset) {
     endTimeRef.current = null;
@@ -196,24 +143,15 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
             <Flower2 size={21} strokeWidth={1.7} />
           </span>
           <div>
-            <p className="gp-eyebrow">សម្រាកបន្តិច · Relax &amp; Recharge</p>
-            <h2 id="gentle-pause-title">
+            <p className="gp-eyebrow">Relax &amp; Recharge</p>
+            <h1 id="gentle-pause-title">
               Take a <em>gentle pause.</em>
-            </h2>
+            </h1>
             <p id="gentle-pause-subtitle" className="gp-subtitle">
-              A quiet minute to breathe, ground yourself, or save a thought.
+              Choose an activity and go at your own pace.
             </p>
           </div>
         </div>
-        <button
-          ref={closeButtonRef}
-          type="button"
-          className="gp-close"
-          aria-label="Close Gentle Pause"
-          onClick={onClose}
-        >
-          <X size={20} aria-hidden="true" />
-        </button>
       </header>
 
       <div className="gp-tablist" role="tablist" aria-label="Gentle Pause activities">
@@ -235,7 +173,7 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
               onClick={() => setActiveTab(id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
-              <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>
               {id === 'breathe' && breatheRunning && (
                 <span className="gp-tab-dot" aria-label="active" />
@@ -246,8 +184,8 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
               {id === 'timer' && !timerRunning && timerCompleted && (
                 <span className="gp-tab-dot gp-tab-dot--done" aria-label="complete" />
               )}
-              {id === 'reflect' && savedEntries.length > 0 && (
-                <span className="gp-tab-count">{savedEntries.length}</span>
+              {id === 'reflect' && savedCount > 0 && (
+                <span className="gp-tab-count">{savedCount}</span>
               )}
             </button>
           );
@@ -278,6 +216,7 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
           hidden={activeTab !== 'breathe'}
         >
           <BreatheTab
+            visible={activeTab === 'breathe'}
             soundEnabled={soundEnabled}
             onToggleSound={handleToggleSound}
             onActiveChange={setBreatheRunning}
@@ -307,11 +246,9 @@ function GentlePauseContent({ closeButtonRef, onClose, dailyPauseCount }) {
           aria-labelledby="gp-tab-reflect"
           hidden={activeTab !== 'reflect'}
         >
-          <ReflectTab
-            currentMood={checkIn}
-            savedEntries={savedEntries}
-            onSaveEntries={handleSaveEntries}
-          />
+          {loading ? <p role="status">Loading reflections…</p> : (
+            <ReflectTab key={owner ?? 'guest'} owner={owner} currentMood={checkIn} onCount={updateCount} />
+          )}
         </section>
         <section
           id="gp-panel-ground"
