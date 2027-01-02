@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Languages, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { providers, labels, providerImage, providerSlug } from './catalog';
+import LanguageList from './LanguageList';
 import { supabase } from '../../auth/supabase';
 import './professional-pages.css';
 
@@ -51,7 +52,7 @@ export function ProfessionalProfile() {
         <p className="eyebrow"><span className="eyebrow-line" /> PROFESSIONAL PROFILE</p>
         <h1>{provider.name}</h1>
         <p className="professional-role">{provider.type === 'person' ? 'Mental health professional' : 'Mental health organization'}{provider.via ? ` · ${provider.via}` : ''}</p>
-        <p className="professional-languages"><Languages size={17} /> <strong>Speaks:</strong> {provider.languages?.length ? provider.languages.map(label).join(', ') : 'Please contact the provider to confirm'}</p>
+        <p className="professional-languages"><Languages size={17} /> <strong>Speaks:</strong> <LanguageList languages={provider.languages} empty="Please contact the provider to confirm" /></p>
         <div className="tags">{provider.services.map(service => <span key={service}>{label(service)}</span>)}</div>
         <p>{provider.info?.[0]}</p>
         <div className="professional-actions"><a href={phone} className="call-button"><Phone size={17} /> Call {provider.phone}</a><a href={`/support/${providerSlug(provider)}/booking`} className="book-button"><CalendarDays size={17} /> Request a booking</a></div>
@@ -66,7 +67,7 @@ export function ProfessionalProfile() {
     </section>}
     <div className="professional-details-grid">
       <article className="professional-detail-card"><MapPin size={20} /><div><h2>Location</h2><p>{label(provider.place)}{provider.via ? ` · ${provider.via}` : ''}</p><p className="detail-muted">Contact the provider to confirm the exact address and in-person availability.</p></div></article>
-      <article className="professional-detail-card"><Languages size={20} /><div><h2>Languages</h2><p>{provider.languages?.length ? provider.languages.map(label).join(', ') : 'Not listed'}</p></div></article>
+      <article className="professional-detail-card"><Languages size={20} /><div><h2>Languages</h2><p><LanguageList languages={provider.languages} empty="Not listed" /></p></div></article>
       <article className="professional-detail-card"><ShieldCheck size={20} /><div><h2>Services</h2><p>{provider.services.map(label).join(', ')}</p></div></article>
     </div>
     <div className="profile-disclaimer">Profile information is based on the public information currently listed in Romsay. Please confirm qualifications, fees, location, and appointment availability directly with the provider.</div>
@@ -99,7 +100,7 @@ export function ProfessionalBooking() {
     <a className="back-link" href={`/support/${providerSlug(provider)}`}><ArrowLeft size={17} /> Back to {provider.name}</a>
     <div className="booking-layout">
       <div className="booking-heading"><p className="eyebrow"><span className="eyebrow-line" /> APPOINTMENT REQUEST</p><h1>Book an appointment</h1><p>Choose a preferred date and time. This is a demonstration booking flow for the Romsay MVP.</p>
-        <div className="booking-provider"><div><strong>{provider.name}</strong><span>{provider.languages?.length ? `Speaks ${provider.languages.map(label).join(', ')}` : 'Contact to confirm languages'}</span></div><a href={`/support/${providerSlug(provider)}`}>View profile</a></div>
+        <div className="booking-provider"><div><strong>{provider.name}</strong><span>{provider.languages?.length ? <>Speaks <LanguageList languages={provider.languages} /></> : 'Contact to confirm languages'}</span></div><a href={`/support/${providerSlug(provider)}`}>View profile</a></div>
       </div>
       {submitted ? <div className="booking-success"><CheckCircle2 size={42} /><h2>Demo request created</h2><p>Your request for <strong>{provider.name}</strong> has been saved in this browser for demonstration purposes.</p><div className="booking-reference">Reference: <strong>{reference}</strong></div><p className="detail-muted">This is not a real appointment. The provider has not been contacted and no appointment is confirmed.</p><a className="book-button" href="/support">Return to directory</a></div> :
       <form className="booking-form" onSubmit={submit}>
