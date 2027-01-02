@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 
-const pages = new Set(['/', '/login', '/support', '/profile', '/sora', '/mood', '/terms', '/privacy']);
+const pages = new Set(['/', '/gentle-pause', '/login', '/support', '/profile', '/sora', '/mood', '/terms', '/privacy']);
 
 export default function usePageNavigation() {
   const [url, setUrl] = useState(() => new URL(window.location.href));

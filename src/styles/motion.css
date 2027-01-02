@@ -36,10 +36,11 @@
     animation: romsay-rise 260ms var(--motion-ease);
   }
   .language-options, .filter-menu, .account-details, .mobile-nav.is-open,
-  .provider-dialog[open], #sora-panel:not([hidden]) {
+  .provider-dialog[open], .gentle-pause-dialog[open], #sora-panel:not([hidden]) {
     transform-origin: top center;
     animation: romsay-unfold 190ms var(--motion-ease);
   }
+  .gentle-pause-dialog[open] { transform-origin: center; }
   #sora-panel:not([hidden]) { transform-origin: bottom right; }
 
   .language button > svg {
@@ -68,7 +69,7 @@
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   .brand:hover .brand-mark { rotate: 45deg; }
-  a.feature-card:hover .card-arrow svg, .intro-links a:hover svg { translate: 3px -3px; }
+  :is(a, button).feature-card:hover .card-arrow svg, .intro-links a:hover svg { translate: 3px -3px; }
   .back-home:hover svg { translate: -3px 0; }
   .hero-copy .button:first-child:hover svg { translate: 2px -2px; }
 }

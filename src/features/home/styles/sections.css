@@ -116,6 +116,13 @@
     transform 0.25s,
     box-shadow 0.25s;
 }
+button.feature-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
 .feature-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 12px 28px rgba(104, 65, 80, 0.08);

@@ -22,6 +22,7 @@ const features = [
   {
     icon: Flower2,
     title: 'Relax & Recharge',
+    href: '/gentle-pause',
     label: 'Small moments for you',
     description:
       'Take a gentle pause with breathing exercises, reflection prompts, and study-break timers.',
@@ -60,7 +61,11 @@ export default function Features() {
         </div>
         <div className="features-grid" id="feature-cards">
           {features.map((feature, index) => (
-            <FeatureCard {...feature} number={`0${index + 1}`} key={feature.title} />
+            <FeatureCard
+              {...feature}
+              number={`0${index + 1}`}
+              key={feature.title}
+            />
           ))}
         </div>
         <p className="disclaimer">
@@ -72,12 +77,19 @@ export default function Features() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description, label, variant, number, href }) {
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  label,
+  variant,
+  number,
+  href,
+}) {
   const Tag = href ? 'a' : 'article';
+
   return (
-    <Tag
-      href={href}
-      className={`feature-card feature-card--${variant}`}>
+    <Tag href={href} className={`feature-card feature-card--${variant}`}>
       <div className="card-top">
         <div className="feature-icon">
           <Icon size={25} strokeWidth={1.6} />

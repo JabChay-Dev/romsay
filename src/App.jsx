@@ -1,3 +1,4 @@
+import GentlePausePage from './features/home/components/gentlePause/GentlePausePage';
 import usePageNavigation from './components/usePageNavigation';
 import useSectionMotion from './components/useSectionMotion';
 import { useHomeSection } from './components/HomeLink';
@@ -28,6 +29,7 @@ export default function App() {
 }
 
 const routes = {
+  '/gentle-pause': GentlePausePage,
   '/profile': ProfilePage,
   '/sora': SoraPage,
   '/support': SupportDirectory,
