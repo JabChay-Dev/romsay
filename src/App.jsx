@@ -1,4 +1,4 @@
-import GentlePausePage from './features/home/components/gentlePause/GentlePausePage';
+import GentlePausePage from './features/gentle-pause/GentlePausePage';
 import usePageNavigation from './components/usePageNavigation';
 import useSectionMotion from './components/useSectionMotion';
 import { useHomeSection } from './components/HomeLink';
@@ -12,7 +12,7 @@ import AuthCallback from './auth/AuthCallback';
 import SoraPage from './features/sora/pages/SoraPage';
 import SupportDirectory from './features/support/SupportDirectory';
 import { ProfessionalProfile, ProfessionalBooking } from './features/support/ProfessionalPages';
-import MoodJournal from './features/mood-journal/MoodJournal'; // new
+import MoodJournal from './features/mood-journal/MoodJournal';
 
 export default function App() {
   const path = usePageNavigation();
@@ -33,7 +33,7 @@ const routes = {
   '/profile': ProfilePage,
   '/sora': SoraPage,
   '/support': SupportDirectory,
-  '/mood': MoodJournal, // new
+  '/mood': MoodJournal,
   '/terms': LegalPage,
   '/privacy': LegalPage,
 };

@@ -1,4 +1,4 @@
-import { useAuth } from '../../../../auth/AuthContext';
+import { useAuth } from '../../auth/AuthContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Flower2, Hand, PenLine, Timer, Wind } from 'lucide-react';
 import BreatheTab from './BreatheTab';
@@ -13,7 +13,7 @@ import {
   recordDailyPause,
 } from './gentlePauseData';
 import { playGentleChime } from './gentlePauseChime';
-import '../../styles/gentle-pause.css';
+import './gentle-pause.css';
 
 const TABS = [
   { id: 'breathe', label: 'Breathe', icon: Wind },

@@ -68,24 +68,22 @@ python -m pip install -r requirements.txt
 python -m backend.app
 ```
 
-Complete the Google sign-in and database setup in [docs/google-auth-setup.md](docs/google-auth-setup.md), and set the Supabase frontend and backend environment variables there. Leave `VITE_SORA_API_URL` unset locally. Vite forwards chat requests to Flask on port 5000. Check the [local health endpoint](http://127.0.0.1:5000/health), then try a conversation on [Sora](http://localhost:5173/sora).
+Leave `VITE_SORA_API_URL` unset locally. Vite forwards chat requests to Flask on port 5000. Check [Flask health](http://127.0.0.1:5000/health), then configure sign-in below to test chat.
 
 </details>
 
+### Accounts and database
+
+1. Copy [.env.example](.env.example) to `.env.local`. Fill in the Supabase URL and anonymous key, then restart Vite. Only use public values in `VITE_` variables.
+2. Enable Google sign-in in Supabase and allow the app callback at `http://localhost:5173/auth/callback` and the corresponding deployed URL. Adjust the port if Vite uses another one.
+3. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `GEMINI_API_KEY` in the Flask process environment before starting it. Flask does not load Vite’s `.env.local`.
+4. Use an existing Supabase project with `user_profiles`, `romsay_conversations`, `romsay_messages`, `romsay_moods`, `romsay_journal` and `support_providers`. The [included migration](supabase/migrations/20270102164107_gentle_pause_reflections.sql) adds `romsay_reflections` only. **A fresh database needs additional schema and access policies.** Verify that each account can access only its own private records.
+
 ## ✨ What's new?
 
-- **Homepage chat** lets you use Sora without leaving the page. [View the change](https://github.com/JabChay-Dev/romsay/commit/7c6a47a)
-- **Support buttons** open the directory in a new tab, keeping your conversation open. [View the change](https://github.com/JabChay-Dev/romsay/commit/bb2b100)
-- **Website guidance** lets you ask Sora what Romsay offers and how to find a service. [View the change](https://github.com/JabChay-Dev/romsay/commit/4cca6fe)
-
-[Browse the commit history](https://github.com/JabChay-Dev/romsay/commits/main/)
-
-## 🛣️ Roadmap
-
-The [homepage](https://romsay.vercel.app/#features) previews two planned tools. Neither is available yet.
-
-- **Mood Tracker & Journal** would let you record a check-in and look back at how you felt over time.
-- **Relax & Recharge** would offer guided breathing, reflection prompts and study-break timers.
+- [Gentle Pause](https://romsay.vercel.app/gentle-pause) offers breathing exercises, grounding, guided reflection and a break timer.
+- [Mood Tracker & Journal](https://romsay.vercel.app/mood) lets you record moods, review trends and write journal entries.
+- [My profile](https://romsay.vercel.app/profile) lets you edit your details and choose whether Sora uses them.
 
 ## 📚 Documentation
 
@@ -94,8 +92,10 @@ The [homepage](https://romsay.vercel.app/#features) previews two planned tools. 
 
 | Path | Responsibility |
 | --- | --- |
-| [src/App.jsx](src/App.jsx) | Routes, shared layout and lazy loading |
+| [src/App.jsx](src/App.jsx) | Routes and shared layout |
 | [src/components](src/components) and [src/styles](src/styles) | Shared navigation, branding, footer and responsive styles |
+| [src/auth](src/auth) and [profile](src/features/profile) | Sign-in, session handling and profile editing |
+| [Gentle Pause](src/features/gentle-pause) and [mood journal](src/features/mood-journal) | Exercises, check-ins and saved entries |
 | [src/features/home](src/features/home) | Landing page, feature cards and illustrations |
 | [src/features/sora](src/features/sora) | Chat page and widget, session state, streaming client and local link buttons |
 | [src/features/support](src/features/support) | Directory UI, public catalog, search and expiry rules |
@@ -103,7 +103,7 @@ The [homepage](https://romsay.vercel.app/#features) previews two planned tools. 
 | [backend/sora](backend/sora) | Chat endpoint, scope checks, language handling, prompts and Sora chat client |
 | [public](public) | Favicon, social preview, search verification and crawler files |
 
-When features change, update [Sora’s website guide](backend/sora/website.py). Keep returned page keys aligned with the local destinations in [ChatMessage.jsx](src/features/sora/components/ChatMessage.jsx). See [directory maintenance](docs/find-professional-support.md) before changing provider data.
+When features change, update [Sora’s website guide](backend/sora/website.py). Keep returned page keys aligned with the local destinations in [ChatMessage.jsx](src/features/sora/components/ChatMessage.jsx).
 
 </details>
 
@@ -127,7 +127,7 @@ The chat endpoint accepts `messages`, optional `recap` and optional `stream`. St
 
 [Report a bug](https://github.com/JabChay-Dev/romsay/issues/new) or [open a pull request](https://github.com/JabChay-Dev/romsay/pulls). Describe what changed and how you tested it. For a chat issue, use a fictional example and include the language you used. Keep personal conversations and identifying details out of public reports.
 
-For directory updates, follow the [contact review steps](docs/find-professional-support.md). For interface changes, check both phone and desktop layouts.
+For directory updates, verify contact details against the provider’s own website and update the review date in the [catalog](src/features/support/catalog.js) and database. For interface changes, check both phone and desktop layouts.
 
 <details>
 <summary><strong>Run tests and evaluate Sora</strong></summary>
@@ -141,7 +141,7 @@ python -m unittest discover -s tests
 python -X utf8 -m scripts.evaluate_sora
 ```
 
-The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock the AI service. The evaluation command prints 50 synthetic cases offline. To evaluate an authorized deployment, set `SORA_EVAL_TOKEN` in your environment to a valid Supabase access token and append `--url <your-authorized-backend-url> --limit 5`; this uses API quota. Never share the token in chat or source files. See [the evaluation plan](docs/SORA_EVALUATION.md) for language, relevance, repetition and safety review. Automated flags cover only a few checks.
+The build runs frontend tests before writing `dist/`. Use `npm run preview` to inspect the build. Backend tests mock the AI service. The evaluation command prints 50 synthetic cases offline. To evaluate an authorized deployment, set `SORA_EVAL_TOKEN` in your environment to a valid Supabase access token and append `--url <your-authorized-backend-url> --limit 5`; this uses API quota. Never share the token in chat or source files. Review responses manually for language, relevance, repetition and safety review. Automated flags cover only a few checks.
 
 </details>
 
@@ -150,9 +150,3 @@ The build runs frontend tests before writing `dist/`. Use `npm run preview` to i
 Sora sends up to 19 recent messages and selected excerpts from earlier user messages to an external AI service for processing. Minimizing the chat keeps it open on the current page. **Clear chat** permanently deletes the current user’s saved conversation messages after confirmation; refreshing retains them. Avoid sharing sensitive details.
 
 Directory searches and filters stay in the browser. Each listing shows when its public contact information was checked. Confirm fees and availability directly with the provider.
-
-### User profiles
-
-Apply [the user profiles migration](supabase/migrations/20270102094830_user_profiles.sql) once in the Supabase SQL Editor for the project used by the app, or include it in your Supabase CLI migration deployment. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for that project. Restart Vite after changing local environment variables.
-
-Sign in and open **My profile** from the account menu. Save an optional field, reload `/profile`, then clear it and save again. Each profile is keyed to its Supabase Auth user ID. Clearing a field stores SQL NULL. Deleting the Auth user removes the profile.

@@ -1,4 +1,4 @@
-import { supabase } from '../../../../auth/supabase';
+import { supabase } from '../../auth/supabase';
 
 const table = () => supabase.from('romsay_reflections');
 const fields = 'id,promptIndex:prompt_index,promptText:prompt_text,note,mood,savedAt:saved_at';

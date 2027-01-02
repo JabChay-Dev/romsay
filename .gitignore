@@ -8,10 +8,17 @@ coverage/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 .DS_Store
 Thumbs.db
 __pycache__/
+*.py[cod]
+.coverage
+htmlcov/
 .venv/
 .ruff_cache/
 .pytest_cache/
