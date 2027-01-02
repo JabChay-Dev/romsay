@@ -25,7 +25,7 @@
 @media(max-width:800px){.professional-hero{grid-template-columns:1fr;gap:24px}.professional-gallery{min-height:300px;max-height:390px}.professional-details-grid{grid-template-columns:1fr}.professional-page.container{padding-top:22px}}
 @media(max-width:560px){.professional-gallery{min-height:240px;gap:7px}.professional-actions{display:grid;grid-template-columns:1fr}.booking-fields{grid-template-columns:1fr}.booking-provider{align-items:flex-start}.professional-intro h1,.booking-heading h1{font-size:38px}}
 .professional-bio-section{margin:38px 0 24px;max-width:850px;padding:26px 28px;background:#fff;border:1px solid #eddee3;border-radius:18px}.professional-bio-section h2{font-size:23px;margin:0 0 12px}.professional-bio-section h3{font-size:15px;margin:20px 0 8px}.professional-bio-section p,.professional-bio-section li{color:#65555e;line-height:1.75}.professional-bio-section ul{padding-left:20px;margin:8px 0}
-.professional-languages .language-list{gap:7px 11px}
-.professional-detail-card .language-list{gap:7px 11px}
-.booking-provider .language-list{margin-left:4px}
+.professional-languages .language-list{font-size:16px; white-space:nowrap}
+.professional-detail-card .language-list{font-size:16px; white-space:normal}
+.booking-provider .language-list{font-size:14px; white-space:normal; margin-left:4px}
 

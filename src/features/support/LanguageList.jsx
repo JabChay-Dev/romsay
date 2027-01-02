@@ -1,6 +1,6 @@
 import { labels } from './catalog';
 
-// Plain Unicode flag emoji: no flag components, images, or external CSS.
+// Keep flags as plain Unicode emoji text, not separate badge/chip elements.
 const languageFlags = {
   kh: '🇰🇭',
   en: '🇬🇧',
@@ -13,15 +13,11 @@ export default function LanguageList({ languages = [], empty = 'Contact to confi
 
   return (
     <span className="language-list">
-      {languages.map((code, index) => {
-        const flag = languageFlags[code];
+      {languages.map((code) => {
+        const flag = languageFlags[code] || '';
         const name = labels[code]?.[0] || code;
-        return (
-          <span className="language-item" key={code}>
-            {flag && <>{flag}{' '}</>}{name}{index < languages.length - 1 ? '' : ''}
-          </span>
-        );
-      })}
+        return `${flag ? `${flag} ` : ''}${name}`;
+      }).join('  ·  ')}
     </span>
   );
 }
