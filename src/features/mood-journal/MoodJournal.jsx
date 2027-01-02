@@ -67,7 +67,6 @@ export default function MoodJournal() {
       <h1 id="mood-title">
         Mood tracker & <em>journal</em>
       </h1>
-      <p>Saved only in this browser. Anyone who uses this browser can see your entries.</p>
       <p role="status">{message}</p>
 
       <div className="mood-card">
