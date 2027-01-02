@@ -4,34 +4,14 @@ import BirthDate from './BirthDate';
 import { profilePhoto } from './photo';
 import Avatar from '../../components/Avatar';
 import { memo, useCallback, useEffect, useState } from 'react';
-import { Check, UserRound, MapPin } from 'lucide-react';
+import { Check, UserRound } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 import { supabase } from '../../auth/supabase';
 import './profile.css';
 
-const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const presets = {
-  city: [
-    'Phnom Penh', 'Siem Reap', 'Battambang', 'Sihanoukville', 'Kampot', 'Kep', 'Kampong Cham',
-    'Kampong Chhnang', 'Kampong Thom', 'Kratie', 'Poipet', 'Pursat', 'Sen Monorom', 'Sisophon',
-    'Stung Treng', 'Svay Rieng', 'Ta Khmau', 'Takeo', 'Bangkok', 'Hanoi', 'Ho Chi Minh City',
-    'Kuala Lumpur', 'Singapore', 'Vientiane',
-  ],
-  pronouns: ['She/her', 'He/him', 'They/them', 'She/they', 'He/they', 'Any pronouns', 'Prefer not to say'],
-  gender: ['Woman', 'Man', 'Non-binary', 'Genderfluid', 'Agender', 'Prefer not to say'],
-  country: (
-    'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ ' +
-    'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
-    'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
-    'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ ' +
-    'NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ ' +
-    'TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
-  ).split(' ').map(code => regions.of(code)).sort((a, b) => a.localeCompare(b, 'en')),
-  preferred_language: [
-    'Arabic', 'Bengali', 'Burmese', 'Chinese', 'English', 'Filipino', 'French', 'German',
-    'Hindi', 'Indonesian', 'Italian', 'Japanese', 'Khmer', 'Korean', 'Lao', 'Malay',
-    'Portuguese', 'Russian', 'Spanish', 'Thai', 'Vietnamese',
-  ],
+  pronouns: ['He/him', 'She/her', 'They/them'],
+  gender: ['Male', 'Female'],
 };
 
 const ProfileChoice = memo(function ProfileChoice({ field, label, limit, value, custom, onChange }) {
@@ -40,8 +20,10 @@ const ProfileChoice = memo(function ProfileChoice({ field, label, limit, value, 
   return (
     <div>
       <label>{label}
-        <Dropdown title={label} empty="Not specified" value={editing ? 'custom' : value}
-          options={[...options.map(option => [option, option]), ['custom', 'Enter my own…']]}
+        <Dropdown title={label} empty={null}
+          trigger={!value && !editing ? `Select ${label.toLowerCase()}` : undefined}
+          searchable={false} value={editing ? 'custom' : value}
+          options={[...options.map(option => [option, option]), ['custom', 'Custom']]}
           onChange={next => onChange(field, next === 'custom' ? '' : next, next === 'custom')} />
       </label>
       {editing && <input aria-label={label + ' (custom)'} placeholder={label} maxLength={limit}
@@ -58,11 +40,6 @@ const groups = [
     ['gender', 'Gender', 80],
     ['birth_date', 'Date of birth'],
   ] },
-  { title: 'Location & language', Icon: MapPin, fields: [
-    ['city', 'City', 100],
-    ['country', 'Country or region', 100],
-    ['preferred_language', 'Preferred language', 80],
-  ] },
 ];
 const keys = [...groups.flatMap(group => group.fields.map(([key]) => key)), 'bio'];
 const values = row => ({
@@ -72,6 +49,11 @@ const values = row => ({
   share_with_sora: !!row?.share_with_sora,
 });
 
+const profileColumns = Object.keys(values(null)).join(',');
+
+const preview = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  && new URLSearchParams(window.location.search).get('preview') === '1';
+
 export default function ProfilePage() {
   const { user, loading } = useAuth();
   useEffect(() => {
@@ -79,6 +61,9 @@ export default function ProfilePage() {
     document.title = 'My profile | Romsay';
     return () => { document.title = previous; };
   }, []);
+  if (preview) {
+    return <Editor user={{ id: 'preview', email: 'preview@example.com' }} />;
+  }
   if (loading) return <p className="profile-page">Loading account…</p>;
   if (!user) return (
     <section className="profile-page">
@@ -99,10 +84,17 @@ function Editor({ user }) {
   const today = new Date().toLocaleDateString('sv-SE');
 
   useEffect(() => {
+    if (preview) {
+      const sample = values({ first_name: 'Alex', last_name: 'Kim', hide_provider_photo: true });
+      setSaved(sample);
+      setDraft(sample);
+      setStatus('idle');
+      return;
+    }
     let active = true;
     async function load() {
       try {
-        const { data, error } = await supabase.from('user_profiles').select('*')
+        const { data, error } = await supabase.from('user_profiles').select(profileColumns)
           .eq('user_id', user.id).maybeSingle();
         if (error) throw error;
         if (!active) return;
@@ -152,11 +144,16 @@ function Editor({ user }) {
   async function save(event) {
     event.preventDefault();
     if (busy || !dirty || invalidDate) return;
+    if (preview) {
+      setSaved(draft);
+      setStatus('saved');
+      return;
+    }
     setStatus('saving');
     const fields = Object.fromEntries(keys.map(key => [key, draft[key].trim() || null]));
     try {
       const { data, error } = await supabase.from('user_profiles')
-        .upsert({ user_id: user.id, ...draft, ...fields, preferred_name: null }).select().single();
+        .upsert({ user_id: user.id, ...draft, ...fields, preferred_name: null }).select(profileColumns).single();
       if (error) throw error;
       const updated = values(data);
       setCustom({});
@@ -187,13 +184,14 @@ function Editor({ user }) {
   return (
     <section className="profile-page">
       <h1>My <em>profile</em></h1>
+      {preview && <p>Local preview · Changes reset when you reload the page.</p>}
       <div className="profile-card">
         <div className="profile-account">
           {draft ? (
             <PhotoEditor draft={draft} providerPhoto={user.user_metadata?.avatar_url}
               busy={busy} choosePhoto={choosePhoto} edit={edit} />
           ) : <Avatar />}
-          <div><strong>{displayName}</strong>{user.email}</div>
+          <div><strong>{preview ? [saved?.first_name, saved?.last_name].join(' ') : displayName}</strong>{user.email}</div>
         </div>
         {status === 'loading' && <p role="status">Loading profile…</p>}
         {status === 'load-error' && <p role="alert">Couldn’t load your profile. <button onClick={() => {
@@ -233,7 +231,7 @@ function Editor({ user }) {
               <input type="checkbox" checked={draft.share_with_sora}
                 onChange={event => edit({ share_with_sora: event.target.checked })} />
               <span>Personalize Sora with my profile
-                <small>Share your first name, pronouns, language, city, country and bio with Gemini during chat. You can turn this off at any time.</small>
+                <small>Share your first name, pronouns and bio with Gemini during chat. You can turn this off at any time.</small>
               </span>
             </label>
             <div className="profile-actions">
