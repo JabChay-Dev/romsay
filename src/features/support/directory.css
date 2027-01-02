@@ -304,7 +304,7 @@
 .provider-main-link { display:block; color:inherit; text-decoration:none; }
 .provider-main-link:hover h3 { color:#963f5d; }
 .provider-heading { min-width:0; }
-.provider .provider-languages { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin:4px 0 0; font-size:14px; color:#80616f; }
+.provider .provider-languages { display:flex; align-items:center; gap:5px; margin:4px 0 0; font-size:12px; color:#80616f; }
 .provider .provider-languages svg { flex:none; color:#963f5d; }
 .provider-open-icon { margin-left:auto; color:#a05a73; flex:none; }
 .provider .contact { display:grid; grid-template-columns:1fr 1fr 44px; gap:8px; }
@@ -316,7 +316,3 @@
 .provider .contact .book-button:hover { background:#ead0da; }
 @media(max-width:1150px){.support-search-row{grid-template-columns:minmax(0,1fr) minmax(180px,.8fr)} }
 @media(max-width:460px){.provider .contact{grid-template-columns:1fr 1fr 40px}.provider .contact a{font-size:13px;padding:0 6px}.provider .contact .call-button svg,.provider .contact .book-button svg{display:none}}
-
-.language-list{display:inline; white-space:normal; vertical-align:middle; font-size:1em; line-height:1.7; background:transparent!important; border:0!important; border-radius:0!important; box-shadow:none!important; padding:0!important; margin:0!important}
-.provider .provider-languages .language-list{font-size:14px; white-space:normal}
-

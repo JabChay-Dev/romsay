@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Languages, MapPin, Search, Phone, Copy, Check, Building2, UserRound, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { supabase } from '../../auth/supabase';
 import { providers as fallback, labels, matches, providerImage, providerSlug } from './catalog';
-import LanguageList from './LanguageList';
 import './directory.css';
 
 const serviceOptions = Object.entries(labels)
@@ -34,7 +33,7 @@ function Card({ p }) {
           <div className="provider-heading">
             <small>{label(p.type)} · {p.via || label(p.place)}</small>
             <h3>{p.name}</h3>
-            <p className="provider-languages"><Languages size={14} /> Speaks: <LanguageList languages={p.languages} /></p>
+            <p className="provider-languages"><Languages size={14} /> Speaks: {p.languages?.length ? p.languages.map(label).join(', ') : 'Contact to confirm'}</p>
           </div>
           <ArrowUpRight className="provider-open-icon" size={19} />
         </header>
