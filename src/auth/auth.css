@@ -12,19 +12,9 @@
   grid-template-columns: 1fr 1fr;
   padding-block: clamp(20px, 3vw, 40px);
 }
-.login-landscape {
-  position: relative;
-  border-radius: 28px;
-  overflow: hidden;
-  background: #fbded8 url(/dusk.svg) center / cover no-repeat;
-  text-align: center;
-  color: #623348;
-  font: 700 clamp(36px, 4vw, 76px)/1.12 Manrope, sans-serif;
-  letter-spacing: -.055em;
-}
-.login-landscape div {
-  position: absolute;
-  inset: 10% 0 auto;
+.login-art {
+  border-radius: 24px;
+  background: #fbeae4 url(/login-poppies.svg) center / cover no-repeat;
 }
 .login em {
   font-family: 'Playfair Display', Georgia, serif;
@@ -91,9 +81,8 @@
 }
 .auth-help svg { display: block; margin: 0 auto 8px; color: #b15874; }
 @media (max-width: 760px) {
-  .login { grid-template-columns: 1fr; grid-template-rows: clamp(128px, 21svh, 190px) 1fr; padding-block: 18px; }
-  .login-landscape { background-position: center 69%; border-radius: 18px; }
-  .login-landscape div { display: none; }
+  .login { grid-template-columns: 1fr; grid-template-rows: clamp(100px, 16svh, 150px) 1fr; padding-block: 18px; }
+  .login-art { background-position: center 41%; border-radius: 18px; }
   .login-panel { padding: 24px 0 8px; grid-template-rows: 1fr auto; gap: 28px; }
   .login-panel .auth-card { grid-row: 1; align-self: center; }
   .login-panel .auth-help { grid-row: 2; }

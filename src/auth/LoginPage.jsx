@@ -16,9 +16,7 @@ export default function LoginPage() {
     try { await signIn(next); } catch { setError('Unable to start Google sign-in. Please try again.'); setBusy(false); }
   }
   return <main className="login container">
-    <div className="login-landscape" aria-hidden="true">
-      <div>Take a breath.<br /><em>You’re here.</em></div>
-    </div>
+    <div className="login-art" aria-hidden="true" />
     <div className="login-panel">
       <section className="auth-card">
         <Brand />

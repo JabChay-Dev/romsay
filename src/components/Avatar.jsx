@@ -10,7 +10,7 @@ export default function Avatar({ preview }) {
     <img className="account-avatar" src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
   ) : (
     <span className="account-avatar" aria-hidden="true">
-      <UserRound size="80%" strokeWidth={1.35} />
+      <UserRound size="46%" />
     </span>
   );
 }
