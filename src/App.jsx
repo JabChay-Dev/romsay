@@ -11,6 +11,8 @@ import LoginPage from './auth/LoginPage';
 import AuthCallback from './auth/AuthCallback';
 import SoraPage from './features/sora/pages/SoraPage';
 import SupportDirectory from './features/support/SupportDirectory';
+import { ProfessionalProfile, ProfessionalBooking } from './features/support/ProfessionalPages';
+import MoodJournal from './features/mood-journal/MoodJournal'; // new
 
 export default function App() {
   const path = usePageNavigation();
@@ -31,6 +33,7 @@ const routes = {
   '/profile': ProfilePage,
   '/sora': SoraPage,
   '/support': SupportDirectory,
+  '/mood': MoodJournal, // new
   '/terms': LegalPage,
   '/privacy': LegalPage,
 };
@@ -38,7 +41,11 @@ const routes = {
 function AppContent({ path }) {
   useHomeSection();
   useSectionMotion();
-  const Page = routes[path] || HomePage;
+  const Page = path.match(/^\/support\/[^/]+\/booking$/)
+    ? ProfessionalBooking
+    : path.match(/^\/support\/[^/]+$/)
+      ? ProfessionalProfile
+      : routes[path] || HomePage;
   return (
     <>
       <Navbar showBack={Page !== HomePage} />

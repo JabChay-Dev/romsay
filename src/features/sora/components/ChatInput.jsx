@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 export default function ChatInput({ onSend, loading }) {
   const [value, setValue] = useState('');
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault();
     const text = value.trim();
     if (!text || loading) return;
-    const saved = await onSend(text);
-    if (saved) setValue(previous => previous.trim() === text ? '' : previous);
+    onSend(text, () => {
+      setValue(current => current === value ? '' : current);
+    });
   }
   return (
     <form className="sora-composer" onSubmit={submit}>

@@ -26,7 +26,7 @@ export default function useSoraChat() {
     })();
     return () => { alive = false; };
   }, [user.id]);
-  async function sendMessage(text) {
+  async function sendMessage(text, onSaved) {
     if (!text.trim() || busy.current || !conversationId || !session?.access_token) return;
     busy.current = true; setError(''); setLoading(true);
     const userMessage = { id: crypto.randomUUID(), role: 'user', content: text.trim(), status: 'pending' };
@@ -36,6 +36,7 @@ export default function useSoraChat() {
       await saveMessage(conversationId, userMessage); saved = true;
       if (activeUser.current !== user.id) return;
       setMessages(previous => [...previous, userMessage]);
+      onSaved?.();
       // Keep only complete user/assistant pairs. Failed or interrupted turns remain visible
       // but must not violate the server's alternating-message validation.
       const history = [];

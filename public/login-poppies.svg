@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" fill="none">
+  <defs>
+    <linearGradient id="paper" x2=".5" y2="1">
+      <stop stop-color="#fff7ec"/><stop offset="1" stop-color="#f5dada"/>
+    </linearGradient>
+    <linearGradient id="silk" x2=".3" y2="1">
+      <stop stop-color="#f3a697"/><stop offset=".65" stop-color="#d87884"/><stop offset="1" stop-color="#ac5368"/>
+    </linearGradient>
+    <g id="bloom">
+      <g fill="url(#silk)" fill-opacity=".56">
+        <path d="M0 0C-89-32-136-172-95-182Q-69-184-53-199C-30-216-9-197 8-204C69-225 104-146 0 0"/>
+        <path d="M0 0C-110 4-200-60-199-122Q-176-119-164-145C-145-178-53-146 0 0"/>
+        <path d="M0 0C-23-88 48-208 103-166Q118-155 144-157C173-139 126-43 0 0"/>
+        <path d="M0 0C8-97 139-137 185-92Q165-81 166-60C151-32 60 21 0 0"/>
+      </g>
+      <path d="M-36-19Q0-65 43-24Q6 10-36-19" fill="#814558"/>
+      <path d="M-39-26l-10-10m21 3-8-14m21 8-3-15m19 13 1-18m13 20 7-14m6 19 12-13m-1 21 13-9" stroke="#814558" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0 2C-85 1-150-72-138-119C-70-85-36-133 20-89Q69-61 121-89C103-24 45 4 0 2" fill="url(#silk)" opacity=".91"/>
+      <path d="M-112-98Q-82-30 0 0Q62-17 100-71M-75-89Q-58-34 0 0Q31-23 52-66M-29-94Q-34-44 0 0L7-78" stroke="#ffdfce" opacity=".38"/>
+    </g>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H720V900H0z"/>
+  <circle cx="385" cy="367" r="226" fill="#fffaf2" opacity=".83"/>
+  <g stroke="#87606a" stroke-width="3">
+    <path d="M384 920Q423 735 301 557T260 399"/>
+    <path d="M401 920C417 757 580 689 509 514"/>
+    <path d="M320 920C329 737 133 725 129 569"/>
+  </g>
+  <g fill="#99737c" opacity=".52">
+    <path d="M381 743Q237 703 206 535Q313 573 381 743M392 817Q379 646 481 586Q478 689 392 817"/>
+    <path d="M464 788Q537 654 700 642Q615 747 464 788M317 864Q175 843 49 729Q227 740 317 864"/>
+    <path d="M129 580C62 536 110 467 112 459C139 486 171 533 129 580"/>
+  </g>
+  <use href="#bloom" transform="translate(260 400) rotate(-22) scale(.91)"/>
+  <use href="#bloom" transform="translate(509 516) rotate(31) scale(.7)"/>
+</svg>

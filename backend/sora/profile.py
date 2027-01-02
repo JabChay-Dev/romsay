@@ -4,7 +4,7 @@ import os
 import httpx
 from flask import g, request
 
-FIELDS = ("first_name", "pronouns", "preferred_language", "city", "country", "bio")
+FIELDS = ("first_name", "pronouns", "bio")
 
 
 def shared_profile():

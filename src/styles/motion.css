@@ -18,7 +18,6 @@
   .motion-pending:not(:focus-within) { opacity: 0; }
   .motion-enter,
   .hero-copy > *,
-  .login-landscape > div,
   .auth-card,
   .directory > :is(.dir-row:first-of-type, h1, p:first-of-type),
   .filters,
@@ -57,7 +56,7 @@
   :is(.button, .auth-button, .sora-launch, .language button):not(:disabled):active {
     scale: .97;
   }
-  :is(.motion-pending, .motion-enter, .hero-copy > *, .auth-card):focus-within {
+  :is(.motion-pending, .motion-enter, .hero-copy > *, .auth-card):focus-within:where(:not(.mood-card)) {
     animation: none;
   }
 }

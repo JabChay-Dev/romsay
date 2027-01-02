@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'react';
 const sections = [
   '.intro-inner', '.section-heading', '.feature-card', '.quote-inner',
   '.step', '.support-banner', '.footer-grid',
+  '.mood-journal .mood-card',
 ].join(', ');
 
 export default function useSectionMotion() {

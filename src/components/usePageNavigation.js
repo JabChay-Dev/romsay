@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 
-const pages = new Set(['/', '/gentle-pause', '/login', '/support', '/profile', '/sora', '/terms', '/privacy']);
+const pages = new Set(['/', '/gentle-pause', '/login', '/support', '/profile', '/sora', '/mood', '/terms', '/privacy']);
 
 export default function usePageNavigation() {
   const [url, setUrl] = useState(() => new URL(window.location.href));
@@ -13,7 +13,7 @@ export default function usePageNavigation() {
       if (!link || link.target || link.hasAttribute('download')) return;
       if (link.getAttribute('href').startsWith('#')) return;
       const next = new URL(link.href);
-      if (next.origin !== window.location.origin || !pages.has(next.pathname)) return;
+      if (next.origin !== window.location.origin || !(pages.has(next.pathname) || /^\/support\/[^/]+(?:\/booking)?\/?$/.test(next.pathname))) return;
 
       event.preventDefault();
       if (next.href !== window.location.href) {

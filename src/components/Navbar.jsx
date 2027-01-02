@@ -14,7 +14,6 @@ const links = [
   ['About', 'about'],
   ['Features', 'features'],
   ['How it works', 'how-it-works'],
-  ['Support', 'feature-cards'],
 ];
 function LanguageOption({ flag, name, upcoming }) {
   return (

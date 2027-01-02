@@ -47,3 +47,9 @@ test('professionals use matched portraits or the person icon, never a clinic log
   assert.equal(providerImage(providers.find(p => p.name === 'Serey Samchet')), null);
   assert.equal(providerImage(providers.find(p => p.name === 'The Bamboo Centre')), 'bamboo.png');
 });
+
+test('provider slugs create stable lowercase profile routes', async () => {
+  const { providerSlug } = await import('./catalog.js');
+  assert.equal(providerSlug(providers.find(p => p.name === 'Chendamony Sokun')), 'chendamony-sokun');
+  assert.equal(providerSlug(providers.find(p => p.name === 'Mariana Ramírez Zavala')), 'mariana-ramirez-zavala');
+});
