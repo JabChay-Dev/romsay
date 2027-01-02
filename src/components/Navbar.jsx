@@ -14,7 +14,6 @@ const links = [
   ['About', 'about'],
   ['Features', 'features'],
   ['How it works', 'how-it-works'],
-  ['Support', 'feature-cards'],
 ];
 function LanguageOption({ flag, name, upcoming }) {
   return (
@@ -92,7 +91,6 @@ export default function Navbar({ showBack, hideLogin = false }) {
               {label}
             </HomeLink>
           ))}
-          <a href="/mood">Mood Journal</a>
         </nav>
         <div className="nav-actions">
           <LanguagePicker />
@@ -134,7 +132,6 @@ export default function Navbar({ showBack, hideLogin = false }) {
             {label}
           </HomeLink>
         ))}
-        <a href="/mood">Mood Journal</a>
         <LanguagePicker />
       </nav>
     </header>

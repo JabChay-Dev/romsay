@@ -18,7 +18,6 @@
   .motion-pending:not(:focus-within) { opacity: 0; }
   .motion-enter,
   .hero-copy > *,
-  .login-landscape > div,
   .auth-card,
   .directory > :is(.dir-row:first-of-type, h1, p:first-of-type),
   .filters,
