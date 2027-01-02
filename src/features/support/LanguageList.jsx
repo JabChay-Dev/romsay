@@ -1,13 +1,12 @@
-import 'flag-icons/css/flag-icons.min.css';
 import { labels } from './catalog';
 
-// English is represented by the UK flag as a familiar language indicator.
-// The flag identifies a common association, not the speaker's nationality.
+// Flags are language indicators only; they do not represent a professional's nationality.
+// Native emoji avoid relying on external flag CSS or image assets.
 const languageFlags = {
-  kh: 'kh',
-  en: 'gb',
-  es: 'es',
-  fr: 'fr',
+  kh: '🇰🇭',
+  en: '🇬🇧',
+  es: '🇪🇸',
+  fr: '🇫🇷',
 };
 
 export default function LanguageList({ languages = [], empty = 'Contact to confirm' }) {
@@ -20,7 +19,7 @@ export default function LanguageList({ languages = [], empty = 'Contact to confi
         const name = labels[code]?.[0] || code;
         return (
           <span className="language-item" key={code}>
-            {flag ? <span className={`fi fi-${flag} language-flag`} role="img" aria-label={`${name} flag`} /> : null}
+            {flag ? <span className="language-flag-emoji" role="img" aria-label={`${name} language flag`}>{flag}</span> : null}
             <span>{name}</span>
           </span>
         );
